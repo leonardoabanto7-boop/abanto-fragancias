@@ -1099,17 +1099,39 @@ async function cargarDatos() {
             }
         });
 
-        filasDB.forEach(p => {
-            const existente = productos.find(card =>
-                nombreClave(card.querySelector("h3")?.textContent) ===
-                nombreClave(p.nombre)
-            );
+        
+filasDB.forEach(p => {
+    const existente = productos.find(card =>
+        nombreClave(card.querySelector("h3")?.textContent) ===
+        nombreClave(p.nombre)
+    );
 
-            if (!existente) {
-                const nueva = crearTarjeta(p);
-                contenedor.insertBefore(nueva, mensajeVacio || null);
-            }
-        });
+    if (!existente) {
+        const nueva = crearTarjeta(p);
+
+        // Aplicar disponibilidad del perfume
+        const agotado = p.disponible !== true;
+
+        nueva.classList.toggle("agotado", agotado);
+        nueva.setAttribute("data-agotado", String(agotado));
+
+        if (agotado) {
+            const etiqueta = document.createElement("span");
+            etiqueta.className = "etiqueta-agotado";
+            etiqueta.textContent = "AGOTADO";
+
+            const imagen = nueva.querySelector(".producto-imagen");
+            if (imagen) imagen.appendChild(etiqueta);
+
+            nueva.removeAttribute("href");
+            nueva.setAttribute("aria-disabled", "true");
+            nueva.style.cursor = "not-allowed";
+        }
+
+        contenedor.insertBefore(nueva, mensajeVacio || null);
+    }
+});
+
 
         productos = [...contenedor.querySelectorAll(".producto-arabe")];
 
