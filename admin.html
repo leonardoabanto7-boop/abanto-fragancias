@@ -213,6 +213,63 @@
 <h3>Perfumes de nicho</h3>
 <div id="listaNicho" class="lista"></div>
         </section>
+
+<!-- GESTIÓN INDEPENDIENTE DEL CATÁLOGO MAYORISTA -->
+<section class="panel" id="gestionMayorista">
+    <h2>Gestión de catálogo mayorista</h2>
+    <p>Selecciona los perfumes que deseas ofrecer al por mayor.</p>
+
+    <div class="campos">
+        <div>
+            <label for="mayoristaProducto">Seleccionar perfume</label>
+            <select id="mayoristaProducto">
+                <option value="">Cargando perfumes...</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="mayoristaPrecio3">Precio por unidad desde 3 unidades (S/)</label>
+            <input id="mayoristaPrecio3" type="number" min="0" step="0.01">
+        </div>
+
+        <div>
+            <label for="mayoristaPrecio6">Precio por unidad desde 6 unidades (S/)</label>
+            <input id="mayoristaPrecio6" type="number" min="0" step="0.01">
+        </div>
+
+        <div>
+            <label for="mayoristaPrecio12">Precio por unidad desde 12 unidades (S/)</label>
+            <input id="mayoristaPrecio12" type="number" min="0" step="0.01">
+        </div>
+
+        <div>
+            <label for="mayoristaEstado">Estado en catálogo mayorista</label>
+            <select id="mayoristaEstado">
+                <option value="visible">Visible</option>
+                <option value="agotado">Agotado</option>
+                <option value="oculto">Oculto</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="mayoristaOrden">Orden de aparición</label>
+            <input id="mayoristaOrden" type="number" min="0" step="1" value="0">
+        </div>
+    </div>
+
+    <br>
+    <button type="button" id="guardarMayorista" class="principal">
+        Agregar al catálogo mayorista
+    </button>
+
+    <p id="mensajeMayorista" class="estado" role="status"></p>
+
+    <hr>
+    <h3>Perfumes seleccionados para mayoristas</h3>
+    <div id="listaMayoristas" class="lista"></div>
+</section>
+<!-- FIN DE GESTIÓN MAYORISTA -->
+
     </section>
 </main>
 
@@ -326,13 +383,13 @@ function limpiarFormulario() {
 $("vistaPreviaImagenes").replaceChildren();
 $("imagen").value = "";
 }
-
 async function mostrarPanel() {
     const { data, error } = await supabaseClient.auth.getUser();
 
     $("acceso").classList.add("oculto");
     $("panelAdmin").classList.remove("oculto");
     await cargarProductos();
+await cargarMayoristas();
 }
 
 async function cargarProductos() {
@@ -347,6 +404,36 @@ async function cargarProductos() {
         mostrarMensaje("mensajeLista", "No se pudieron cargar los productos: " + error.message);
         return;
     }
+
+// CARGAR PERFUMES EN EL SELECTOR MAYORISTA
+const selectorMayorista = $("mayoristaProducto");
+
+if (selectorMayorista) {
+    const seleccionAnterior = selectorMayorista.value;
+
+    selectorMayorista.replaceChildren();
+
+    const opcionInicial = document.createElement("option");
+    opcionInicial.value = "";
+    opcionInicial.textContent = "Selecciona un perfume";
+    selectorMayorista.appendChild(opcionInicial);
+
+    (data || []).forEach(producto => {
+        const opcion = document.createElement("option");
+        opcion.value = producto.id;
+        opcion.textContent =
+            producto.nombre + " — " + (producto.marca || "");
+        selectorMayorista.appendChild(opcion);
+    });
+
+    if (seleccionAnterior) {
+        selectorMayorista.value = seleccionAnterior;
+    }
+
+    if (!data || data.length === 0) {
+        opcionInicial.textContent = "No hay perfumes registrados";
+    }
+}
 
     const listaArabes = $("listaArabes");
 const listaDisenador = $("listaDisenador");
@@ -727,6 +814,185 @@ document.querySelectorAll(".filtros-perfumes button").forEach(boton => {
         });
     });
 });
+
+let mayoristaEditandoId = null;
+
+async function cargarMayoristas() {
+    const contenedor = $("listaMayoristas");
+    contenedor.replaceChildren();
+
+    const { data: registros, error } = await supabaseClient
+        .from("productos_mayoristas")
+        .select("*")
+        .order("orden", { ascending: true });
+
+    if (error) {
+        mostrarMensaje("mensajeMayorista", "Error al cargar: " + error.message);
+        return;
+    }
+
+    const { data: productos, error: errorProductos } = await supabaseClient
+        .from("productos")
+        .select("id,nombre,marca,imagen_url,imagenes");
+
+    if (errorProductos) {
+        mostrarMensaje("mensajeMayorista", errorProductos.message);
+        return;
+    }
+
+    const mapaProductos = new Map(
+        (productos || []).map(p => [String(p.id), p])
+    );
+
+    (registros || []).forEach(registro => {
+        const producto = mapaProductos.get(String(registro.producto_id));
+        if (!producto) return;
+
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "producto";
+
+        const imagenUrl = Array.isArray(producto.imagenes) && producto.imagenes.length
+            ? producto.imagenes[0]
+            : producto.imagen_url;
+
+        if (imagenUrl) {
+            const img = document.createElement("img");
+            img.src = imagenUrl;
+            img.alt = producto.nombre;
+            tarjeta.appendChild(img);
+        }
+
+        const titulo = document.createElement("h3");
+        titulo.textContent = producto.nombre + " — " + (producto.marca || "");
+        tarjeta.appendChild(titulo);
+
+        const detalle = document.createElement("p");
+        detalle.textContent =
+            "Desde 3 unidades: S/ " + registro.precio_3 +
+            "\nDesde 6 unidades: S/ " + registro.precio_6 +
+            "\nDesde 12 unidades: S/ " + registro.precio_12 +
+            "\nEstado: " + registro.estado +
+            "\nOrden: " + registro.orden;
+
+        tarjeta.appendChild(detalle);
+
+        const editar = document.createElement("button");
+        editar.className = "secundario";
+        editar.textContent = "Editar";
+        editar.onclick = () => {
+            mayoristaEditandoId = registro.id;
+            $("mayoristaProducto").value = registro.producto_id;
+            $("mayoristaPrecio3").value = registro.precio_3;
+            $("mayoristaPrecio6").value = registro.precio_6;
+            $("mayoristaPrecio12").value = registro.precio_12;
+            $("mayoristaEstado").value = registro.estado;
+            $("mayoristaOrden").value = registro.orden;
+            $("guardarMayorista").textContent = "Guardar cambios";
+            $("gestionMayorista").scrollIntoView({ behavior: "smooth" });
+        };
+
+        const quitar = document.createElement("button");
+        quitar.className = "peligro";
+        quitar.textContent = "Quitar";
+        quitar.onclick = async () => {
+            if (!confirm("¿Quitar este perfume del catálogo mayorista?")) return;
+
+            const { error } = await supabaseClient
+                .from("productos_mayoristas")
+                .delete()
+                .eq("id", registro.id);
+
+            if (error) {
+                mostrarMensaje("mensajeMayorista", error.message);
+                return;
+            }
+
+            await cargarMayoristas();
+            mostrarMensaje("mensajeMayorista", "Perfume quitado del catálogo mayorista.");
+        };
+
+        tarjeta.append(editar, quitar);
+        contenedor.appendChild(tarjeta);
+    });
+
+    if (!registros || registros.length === 0) {
+        contenedor.textContent = "Todavía no has seleccionado perfumes mayoristas.";
+    }
+}
+
+$("guardarMayorista").addEventListener("click", async () => {
+    const productoId = $("mayoristaProducto").value;
+    const precio3 = Number($("mayoristaPrecio3").value);
+    const precio6 = Number($("mayoristaPrecio6").value);
+    const precio12 = Number($("mayoristaPrecio12").value);
+
+    if (!productoId || precio3 <= 0 || precio6 <= 0 || precio12 <= 0) {
+        mostrarMensaje("mensajeMayorista", "Selecciona un perfume e ingresa los tres precios.");
+        return;
+    }
+
+    const boton = $("guardarMayorista");
+    boton.disabled = true;
+
+    try {
+        const registro = {
+            producto_id: Number(productoId),
+            precio_3: precio3,
+            precio_6: precio6,
+            precio_12: precio12,
+            estado: $("mayoristaEstado").value,
+            orden: Number($("mayoristaOrden").value) || 0
+        };
+
+        let error;
+
+        if (mayoristaEditandoId !== null) {
+            ({ error } = await supabaseClient
+                .from("productos_mayoristas")
+                .update(registro)
+                .eq("id", mayoristaEditandoId));
+        } else {
+            const { data: existente, error: errorConsulta } = await supabaseClient
+                .from("productos_mayoristas")
+                .select("id")
+                .eq("producto_id", Number(productoId))
+                .maybeSingle();
+
+            if (errorConsulta) throw errorConsulta;
+
+            if (existente) {
+                ({ error } = await supabaseClient
+                    .from("productos_mayoristas")
+                    .update(registro)
+                    .eq("id", existente.id));
+            } else {
+                ({ error } = await supabaseClient
+                    .from("productos_mayoristas")
+                    .insert(registro));
+            }
+        }
+
+        if (error) throw error;
+
+        mayoristaEditandoId = null;
+        $("mayoristaProducto").value = "";
+        $("mayoristaPrecio3").value = "";
+        $("mayoristaPrecio6").value = "";
+        $("mayoristaPrecio12").value = "";
+        $("mayoristaEstado").value = "visible";
+        $("mayoristaOrden").value = 0;
+        boton.textContent = "Agregar al catálogo mayorista";
+
+        await cargarMayoristas();
+        mostrarMensaje("mensajeMayorista", "Perfume mayorista guardado correctamente.");
+
+    } catch (error) {
+        mostrarMensaje("mensajeMayorista", "No se pudo guardar: " + error.message);
+    } finally {
+        boton.disabled = false;
+    }
+});
+
 </script>
 </body>
 </html>

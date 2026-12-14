@@ -2342,3 +2342,527 @@ top: -2px;
     pointer-events: none;
     z-index: 1;
 }
+
+/* BANNER MAYORISTA PREMIUM */
+.banner-mayorista {
+    width: 100%;
+    min-height: 125px;
+    padding: 18px 15px;
+    background: linear-gradient(110deg, #76502D, #B18A55, #76502D);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none !important;
+    color: white !important;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+/* DECORACIÓN */
+.banner-mayorista::before,
+.banner-mayorista::after {
+    content: "";
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border: 1px solid rgba(255,255,255,0.20);
+    border-radius: 50%;
+    top: 12px;
+    pointer-events: none;
+}
+
+.banner-mayorista::before {
+    left: -55px;
+}
+
+.banner-mayorista::after {
+    right: -55px;
+}
+
+/* ETIQUETA SUPERIOR */
+.banner-mayorista .mayorista-etiqueta {
+    color: #F7E9D0 !important;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 4px;
+}
+
+/* TÍTULO */
+.banner-mayorista .mayorista-titulo {
+    color: #FFFFFF !important;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-align: center;
+}
+
+/* FLECHA GRANDE DORADA */
+.banner-mayorista .mayorista-acceder {
+    color: #FFE3A3 !important;
+    font-size: 48px;
+    font-weight: 500;
+    line-height: 1;
+    margin-top: 5px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    transition: all 0.3s ease;
+}
+
+/* EFECTO AL PASAR EL CURSOR */
+.banner-mayorista:hover {
+    filter: brightness(1.10);
+}
+
+.banner-mayorista:hover .mayorista-acceder {
+    transform: translateX(12px);
+    color: #FFFFFF !important;
+}
+
+/* CELULARES */
+@media (max-width: 600px) {
+    .banner-mayorista {
+        min-height: 115px;
+    }
+
+    .banner-mayorista .mayorista-titulo {
+        font-size: 18px;
+        letter-spacing: 2px;
+    }
+
+    .banner-mayorista .mayorista-etiqueta {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+}
+
+/* =====================================
+   CATÁLOGO MAYORISTA - ABANTO FRAGANCIAS
+   ===================================== */
+
+.catalogo-arabes-pagina:has(#listaMayoristas) {
+    display: block;
+    width: 100%;
+    padding: 35px 5% 55px;
+    background: #fff;
+}
+
+#listaMayoristas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 35px 22px;
+    width: 100%;
+}
+
+#listaMayoristas > .producto {
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 20px;
+    background: #fff;
+    border: 0;
+    border-radius: 0;
+    text-align: center;
+}
+
+#listaMayoristas > .producto img {
+    display: block;
+    width: 100%;
+    height: 300px;
+    object-fit: contain;
+    background: #f7f7f7;
+    margin-bottom: 15px;
+}
+
+#listaMayoristas > .producto h3 {
+    margin: 12px 0 5px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+#listaMayoristas > .producto p {
+    margin: 7px 0;
+    color: #555;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+@media (max-width: 750px) {
+    #listaMayoristas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 25px 14px;
+    }
+
+    #listaMayoristas > .producto img {
+        height: 220px;
+    }
+}
+
+/* CARRUSEL MAYORISTA */
+.tarjeta-mayorista .carrusel-mayorista {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    background: #f7f7f7;
+    overflow: hidden;
+}
+
+.carrusel-mayorista img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    margin: 0 !important;
+}
+
+.flecha-carrusel {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0,0,0,.65);
+    color: white;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 23px;
+}
+
+.flecha-carrusel:first-of-type { left: 8px; }
+.flecha-carrusel:nth-of-type(2) { right: 8px; }
+
+.indicadores-carrusel {
+    position: absolute;
+    bottom: 8px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+}
+
+.punto {
+    border: 0;
+    background: transparent;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.punto.activo { color: #9b7540; }
+
+/* PRECIOS CLICABLES */
+.precios-mayoristas {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 15px 0;
+}
+
+.tarifa-mayorista {
+    padding: 9px 5px;
+    border: 1px solid #ddd;
+    background: white;
+    color: #333;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.tarifa-mayorista.seleccionada {
+    border: 2px solid #a7834d;
+    background: #f8f3eb;
+    font-weight: bold;
+}
+
+/* CANTIDAD */
+.cantidad-mayorista {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 15px;
+}
+
+.cantidad-mayorista button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #b18a55;
+    background: white;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.numero-cantidad {
+    min-width: 25px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.estado-agotado {
+    color: #a22;
+    font-weight: bold;
+}
+
+@media (max-width: 750px) {
+    .tarjeta-mayorista .carrusel-mayorista {
+        height: 220px;
+    }
+}
+
+/* CARRITO MAYORISTA */
+
+.boton-carrito {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 50%;
+    background: #111;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+    z-index: 9998;
+    box-shadow: 0 4px 15px rgba(0,0,0,.25);
+}
+
+#contadorCarrito {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #b18a55;
+    color: white;
+    border-radius: 50%;
+    min-width: 22px;
+    height: 22px;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+}
+
+.panel-carrito {
+    position: fixed;
+    right: 25px;
+    bottom: 100px;
+    width: 350px;
+    max-width: calc(100vw - 30px);
+    max-height: 75vh;
+    overflow-y: auto;
+    padding: 20px;
+    background: white;
+    border: 1px solid #ddd;
+    box-shadow: 0 5px 25px rgba(0,0,0,.2);
+    z-index: 9999;
+}
+
+.panel-carrito[hidden] {
+    display: none;
+}
+
+.encabezado-carrito {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 12px;
+}
+
+.encabezado-carrito button {
+    border: none;
+    background: none;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.fila-carrito {
+    padding: 13px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.fila-carrito p {
+    margin: 5px 0;
+    color: #555;
+    font-size: 14px;
+}
+
+.resumen-carrito {
+    padding-top: 15px;
+    font-weight: bold;
+}
+
+#confirmarCarrito {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    background: #111;
+    color: white;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .panel-carrito {
+        right: 10px;
+        bottom: 85px;
+    }
+}
+
+/* CARRITO EN LA BARRA SUPERIOR */
+
+.buscador-web {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.boton-carrito-superior {
+    position: relative;
+    width: 45px;
+    height: 45px;
+    border: 1px solid white;
+    border-radius: 50%;
+    background: transparent;
+    color: white;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+#contadorCarritoSuperior {
+    position: absolute;
+    top: -5px;
+    right: -7px;
+    min-width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #b18a55;
+    color: white;
+    font-size: 11px;
+    display: grid;
+    place-items: center;
+}
+
+/* PRECIOS MAYORISTAS - ESTILO MINIMALISTA */
+
+.precios-mayoristas {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.precios-mayoristas .tarifa-mayorista {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #e8e5df;
+    border-radius: 2px;
+    background: #fff;
+    color: #333;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: .2px;
+    text-align: center;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+    box-shadow: none;
+    transform: none;
+}
+
+.precios-mayoristas .tarifa-mayorista:hover {
+    background: #faf8f4;
+    border-color: #c5aa7c;
+    transform: none;
+    box-shadow: none;
+}
+
+.precios-mayoristas .tarifa-mayorista.seleccionada {
+    background: #f8f5ef;
+    color: #745b35;
+    border: 1px solid #b99a69;
+    border-left: 1px solid #b99a69;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+/* CANTIDAD */
+
+.cantidad-mayorista {
+    margin-top: 15px;
+    gap: 18px;
+}
+
+.cantidad-mayorista button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #ded8ce;
+    background: white;
+    color: #333;
+    font-size: 19px;
+}
+
+.numero-cantidad {
+    font-family: Arial, sans-serif;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+/* ELIMINAR EFECTO AL PASAR EL CURSOR */
+
+.precios-mayoristas .tarifa-mayorista:hover {
+    background: #fff !important;
+    color: #333 !important;
+    border: 1px solid #e8e5df !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+/* Mantener únicamente el estilo de la tarifa activa */
+.precios-mayoristas .tarifa-mayorista.seleccionada,
+.precios-mayoristas .tarifa-mayorista.seleccionada:hover {
+    background: #f8f5ef !important;
+    color: #745b35 !important;
+    border: 1px solid #b99a69 !important;
+    font-weight: 600;
+    box-shadow: none !important;
+}
+
+/* PRODUCTOS DENTRO DEL CARRITO */
+
+.fila-carrito {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.imagen-carrito {
+    width: 65px;
+    height: 75px;
+    object-fit: contain;
+    background: #f7f7f7;
+    flex-shrink: 0;
+}
+
+.informacion-carrito {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.informacion-carrito strong {
+    font-size: 14px;
+    color: #222;
+}
+
+.informacion-carrito p {
+    margin: 0;
+    font-size: 13px;
+    color: #777;
+}

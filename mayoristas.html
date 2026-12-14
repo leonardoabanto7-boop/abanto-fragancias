@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosotros | Abanto Fragancias</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+    <header class="cabecera">
+    <button
+        class="boton-menu-movil"
+        id="botonMenuMovil"
+        type="button"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        aria-controls="menuPrincipal"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <a href="index.html" class="marca">
+        <img src="img/logo.png" alt="Abanto Fragancias">
+        <span>ABANTO FRAGANCIAS</span>
+    </a>
+
+    <nav class="menu" id="menuPrincipal">
+        <a href="index.html">INICIO</a>
+
+        <div class="menu-catalogo">
+            <a href="#" onclick="return false;">CATÁLOGO <span>⌄</span></a>
+            <div class="submenu">
+                <a href="perfumes-arabes.html">Árabes</a>
+                <a href="perfumes-disenador.html">Diseñador</a>
+                <a href="producto.html?producto=xerjoff-erba-pura">Nicho</a>
+            </div>
+        </div>
+<a href="mayoristas.html">MAYORISTAS</a>
+        <a href="contactos.html">CONTACTOS</a>
+        <a href="nosotros.html">NOSOTROS</a>
+    </nav>
+
+    <div class="buscador-web">
+        <button
+            class="boton-buscar"
+            id="abrir-buscador"
+            type="button"
+            aria-label="Buscar perfumes"
+        >
+            <span></span>
+        </button>
+
+        <div class="panel-buscador" id="panel-buscador" hidden>
+            <input
+                type="search"
+                id="campo-busqueda"
+                placeholder="¿Qué perfume estás buscando?"
+                autocomplete="off"
+            >
+            <div id="resultados-busqueda"></div>
+        </div>
+
+<button id="abrirCarritoSuperior" class="boton-carrito-superior" type="button" aria-label="Abrir carrito">
+    🛒
+    <span id="contadorCarritoSuperior">0</span>
+</button>
+
+    </div>
+</header>
+</header>
+
+    <main>
+
+        <section class="titulo-catalogo">
+
+            <h2>CATALOGO MAYORISTAS</h2>
+
+        </section>
+
+        <section class="catalogo-arabes-pagina">
+    <div id="listaMayoristas" class="lista"></div>
+    <p id="mensajeMayoristas"></p>
+</section>
+<button id="abrirCarrito" class="boton-carrito" type="button">
+    🛒
+    <span id="contadorCarrito">0</span>
+</button>
+
+<div id="panelCarrito" class="panel-carrito" hidden>
+    <div class="encabezado-carrito">
+        <h2>Mi carrito</h2>
+        <button id="cerrarCarrito" type="button">×</button>
+    </div>
+
+    <div id="contenidoCarrito"></div>
+
+    <div class="resumen-carrito">
+        <p id="unidadesCarrito">Unidades: 0</p>
+        <p id="totalCarrito">Total: S/ 0.00</p>
+        <button id="confirmarCarrito" type="button">
+            Continuar con mi pedido
+        </button>
+    </div>
+</div>
+    </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+<script>
+const SUPABASE_URL = "https://vvntaanbzaqlkretstrg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yLVoioG4a-nA_KkJ1wQzTQ_kr_9WYnH";
+
+const supabaseMayorista = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const cantidadesMayoristas = {};
+let tarifaSeleccionada = 3;
+let productosMayoristas = [];
+
+function obtenerTarifa(total) {
+    if (total >= 12) return 12;
+    if (total >= 6) return 6;
+    if (total >= 3) return 3;
+    return 0;
+}
+
+function obtenerTotalUnidades() {
+    return Object.values(cantidadesMayoristas)
+        .reduce((total, cantidad) => total + cantidad, 0);
+}
+
+function crearElemento(tag, texto, clase) {
+    const elemento = document.createElement(tag);
+    if (texto !== undefined) elemento.textContent = texto;
+    if (clase) elemento.className = clase;
+    return elemento;
+}
+
+
+function actualizarPedido() {
+    const contenido = document.getElementById("contenidoCarrito");
+    const contador = document.getElementById("contadorCarrito");
+    const unidadesElemento = document.getElementById("unidadesCarrito");
+    const totalElemento = document.getElementById("totalCarrito");
+
+    contenido.replaceChildren();
+
+    const totalUnidades = obtenerTotalUnidades();
+    const tarifa = obtenerTarifa(totalUnidades);
+
+    let totalPedido = 0;
+
+    productosMayoristas.forEach(item => {
+        const cantidad = cantidadesMayoristas[item.producto_id] || 0;
+        if (cantidad <= 0) return;
+
+        const precio = tarifa
+            ? Number(item["precio_" + tarifa])
+            : 0;
+
+        totalPedido += precio * cantidad;
+
+        
+const fila = document.createElement("div");
+fila.className = "fila-carrito";
+
+const imagenes = Array.isArray(item.producto.imagenes)
+    ? item.producto.imagenes.filter(Boolean)
+    : [];
+
+if (
+    item.producto.imagen_url &&
+    !imagenes.includes(item.producto.imagen_url)
+) {
+    imagenes.unshift(item.producto.imagen_url);
+}
+
+const imagen = document.createElement("img");
+imagen.className = "imagen-carrito";
+imagen.src = imagenes[0] || "";
+imagen.alt = item.producto.nombre;
+
+const informacion = document.createElement("div");
+informacion.className = "informacion-carrito";
+
+const nombre = document.createElement("strong");
+nombre.textContent = item.producto.nombre;
+
+const detalle = document.createElement("p");
+detalle.textContent = `Cantidad: ${cantidad}`;
+
+informacion.append(nombre, detalle);
+fila.append(imagen, informacion);
+contenido.appendChild(fila);
+
+    });
+
+    contador.textContent = totalUnidades;
+    document.getElementById("contadorCarritoSuperior").textContent = totalUnidades;
+    unidadesElemento.textContent = `Unidades: ${totalUnidades}`;
+
+    totalElemento.textContent = tarifa
+        ? `Total: S/ ${totalPedido.toFixed(2)}`
+        : `Total: S/ 0.00`;
+document.querySelectorAll(".tarjeta-mayorista").forEach(tarjeta => {
+    const id = tarjeta.dataset.productoId;
+    const cantidad = cantidadesMayoristas[id] || 0;
+
+    let nivelProducto = 0;
+
+    if (cantidad >= 12) {
+        nivelProducto = 12;
+    } else if (cantidad >= 6) {
+        nivelProducto = 6;
+    } else if (cantidad >= 3) {
+        nivelProducto = 3;
+    }
+
+    tarjeta.querySelectorAll(".tarifa-mayorista").forEach(boton => {
+        const nivel = Number(boton.dataset.tarifa);
+
+        boton.classList.toggle(
+            "seleccionada",
+            nivel === nivelProducto
+        );
+    });
+});
+}
+
+
+function crearCarrusel(producto, imagenes) {
+    const carrusel = crearElemento("div", undefined, "carrusel-mayorista");
+    const imagen = crearElemento("img");
+    imagen.alt = producto.nombre;
+    imagen.loading = "lazy";
+
+    let indice = 0;
+
+    imagen.src = imagenes[0];
+    carrusel.appendChild(imagen);
+
+    if (imagenes.length > 1) {
+        const anterior = crearElemento("button", "‹", "flecha-carrusel");
+        anterior.type = "button";
+        anterior.setAttribute("aria-label", "Imagen anterior");
+
+        const siguiente = crearElemento("button", "›", "flecha-carrusel");
+        siguiente.type = "button";
+        siguiente.setAttribute("aria-label", "Imagen siguiente");
+
+        const indicadores = crearElemento("div", undefined, "indicadores-carrusel");
+
+        function mostrarImagen() {
+            imagen.src = imagenes[indice];
+            indicadores.replaceChildren();
+
+            imagenes.forEach((url, posicion) => {
+                const punto = crearElemento(
+                    "button",
+                    "●",
+                    posicion === indice ? "punto activo" : "punto"
+                );
+                punto.type = "button";
+                punto.setAttribute("aria-label", `Ver imagen ${posicion + 1}`);
+
+                punto.addEventListener("click", () => {
+                    indice = posicion;
+                    mostrarImagen();
+                });
+
+                indicadores.appendChild(punto);
+            });
+        }
+
+        anterior.addEventListener("click", () => {
+            indice = (indice - 1 + imagenes.length) % imagenes.length;
+            mostrarImagen();
+        });
+
+        siguiente.addEventListener("click", () => {
+            indice = (indice + 1) % imagenes.length;
+            mostrarImagen();
+        });
+
+        carrusel.append(anterior, siguiente, indicadores);
+        mostrarImagen();
+    }
+
+    return carrusel;
+}
+
+function crearTarjeta(registro, producto) {
+    const tarjeta = crearElemento("article", undefined, "producto tarjeta-mayorista");
+tarjeta.dataset.productoId = registro.producto_id;
+    const imagenes = Array.isArray(producto.imagenes)
+    ? producto.imagenes.filter(Boolean)
+    : [];
+
+if (producto.imagen_url && !imagenes.includes(producto.imagen_url)) {
+    imagenes.unshift(producto.imagen_url);
+}
+
+// La segunda imagen será la primera en mostrarse.
+if (imagenes.length > 1) {
+    imagenes.push(imagenes.shift());
+}
+
+    if (producto.imagen_url && !imagenes.includes(producto.imagen_url)) {
+        imagenes.unshift(producto.imagen_url);
+    }
+
+    if (imagenes.length) {
+        tarjeta.appendChild(crearCarrusel(producto, imagenes));
+    }
+
+    tarjeta.appendChild(crearElemento("h3", producto.nombre));
+    tarjeta.appendChild(crearElemento("p", producto.marca || ""));
+
+    const precios = crearElemento("div", undefined, "precios-mayoristas");
+
+    [3, 6, 12].forEach(nivel => {
+        const boton = crearElemento(
+            "button",
+            `Desde ${nivel} unidades · S/ ${Number(registro["precio_" + nivel]).toFixed(2)}`,
+            "tarifa-mayorista"
+        );
+
+        boton.type = "button";
+        boton.dataset.tarifa = nivel;
+        boton.addEventListener("click", () => {
+    actualizarPedido();
+});
+
+        precios.appendChild(boton);
+    });
+
+    tarjeta.appendChild(precios);
+
+    if (registro.estado === "agotado") {
+        tarjeta.appendChild(crearElemento("p", "AGOTADO", "estado-agotado"));
+    } else {
+        const controles = crearElemento("div", undefined, "cantidad-mayorista");
+
+        const menos = crearElemento("button", "−");
+        menos.type = "button";
+        menos.setAttribute("aria-label", "Disminuir cantidad");
+
+        const cantidad = crearElemento(
+            "span",
+            String(cantidadesMayoristas[registro.producto_id] || 0),
+            "numero-cantidad"
+        );
+
+        const mas = crearElemento("button", "+");
+        mas.type = "button";
+        mas.setAttribute("aria-label", "Aumentar cantidad");
+
+        menos.addEventListener("click", () => {
+            const actual = cantidadesMayoristas[registro.producto_id] || 0;
+            if (actual > 0) cantidadesMayoristas[registro.producto_id]--;
+            cantidad.textContent = cantidadesMayoristas[registro.producto_id] || 0;
+            actualizarPedido();
+        });
+
+        mas.addEventListener("click", () => {
+            cantidadesMayoristas[registro.producto_id] =
+                (cantidadesMayoristas[registro.producto_id] || 0) + 1;
+
+            cantidad.textContent = cantidadesMayoristas[registro.producto_id];
+            actualizarPedido();
+        });
+
+        controles.append(menos, cantidad, mas);
+        tarjeta.appendChild(controles);
+    }
+
+    return tarjeta;
+}
+
+async function cargarCatalogoMayorista() {
+    const contenedor = document.getElementById("listaMayoristas");
+    const mensaje = document.getElementById("mensajeMayoristas");
+
+    contenedor.replaceChildren();
+    mensaje.textContent = "";
+
+    try {
+        const { data: registros, error } = await supabaseMayorista
+            .from("productos_mayoristas")
+            .select("*")
+            .neq("estado", "oculto")
+            .order("orden", { ascending: true });
+
+        if (error) throw error;
+
+        if (!registros || registros.length === 0) {
+            mensaje.textContent = "Próximamente tendremos perfumes mayoristas.";
+            return;
+        }
+
+        const ids = registros.map(item => item.producto_id);
+
+        const { data: productos, error: errorProductos } =
+            await supabaseMayorista
+                .from("productos")
+                .select("id, nombre, marca, imagen_url, imagenes")
+                .in("id", ids);
+
+        if (errorProductos) throw errorProductos;
+
+        const mapa = new Map(
+            (productos || []).map(producto => [String(producto.id), producto])
+        );
+
+        productosMayoristas = registros
+            .map(registro => ({
+                ...registro,
+                producto: mapa.get(String(registro.producto_id))
+            }))
+            .filter(item => item.producto);
+
+        productosMayoristas.forEach(item => {
+            contenedor.appendChild(crearTarjeta(item, item.producto));
+        });
+
+        actualizarPedido();
+
+    } catch (error) {
+        console.error("Error al cargar mayoristas:", error);
+        mensaje.textContent = "No se pudieron cargar los perfumes. " + error.message;
+    }
+}
+
+document.getElementById("abrirCarrito").addEventListener("click", () => {
+    document.getElementById("panelCarrito").hidden = false;
+});
+document.getElementById("abrirCarritoSuperior").addEventListener("click", () => {
+    document.getElementById("panelCarrito").hidden = false;
+});
+document.getElementById("cerrarCarrito").addEventListener("click", () => {
+    document.getElementById("panelCarrito").hidden = true;
+});
+
+document.addEventListener("DOMContentLoaded", cargarCatalogoMayorista);
+</script>
+
+
+</body>
+</html>
