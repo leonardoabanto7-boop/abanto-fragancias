@@ -168,6 +168,7 @@ function actualizarPedido() {
         totalPedido += precio * cantidad;
 
         
+
 const fila = document.createElement("div");
 fila.className = "fila-carrito";
 
@@ -193,12 +194,62 @@ informacion.className = "informacion-carrito";
 const nombre = document.createElement("strong");
 nombre.textContent = item.producto.nombre;
 
+const precioUnitario = document.createElement("p");
+precioUnitario.textContent = tarifa
+    ? `Precio por unidad: S/ ${precio.toFixed(2)}`
+    : "Precio pendiente de tarifa";
+
 const detalle = document.createElement("p");
 detalle.textContent = `Cantidad: ${cantidad}`;
 
-informacion.append(nombre, detalle);
+const subtotal = document.createElement("p");
+subtotal.className = "subtotal-carrito";
+subtotal.textContent = tarifa
+    ? `Subtotal: S/ ${(precio * cantidad).toFixed(2)}`
+    : "Subtotal: pendiente";
+
+const eliminar = document.createElement("button");
+eliminar.type = "button";
+eliminar.className = "eliminar-carrito";
+eliminar.innerHTML = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7"
+        fill="none" stroke="currentColor" stroke-width="1.6"
+        stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+`;
+eliminar.setAttribute("aria-label", "Quitar producto del carrito");
+
+eliminar.addEventListener("click", () => {
+    cantidadesMayoristas[item.producto_id] = 0;
+
+    const tarjeta = document.querySelector(
+        `.tarjeta-mayorista[data-producto-id="${item.producto_id}"]`
+    );
+
+    if (tarjeta) {
+        const contador = tarjeta.querySelector(".numero-cantidad");
+        if (contador) contador.textContent = "0";
+    }
+
+    actualizarPedido();
+});
+
+const encabezadoFila = document.createElement("div");
+encabezadoFila.className = "encabezado-fila-carrito";
+
+encabezadoFila.append(nombre, eliminar);
+
+informacion.append(
+    encabezadoFila,
+    precioUnitario,
+    detalle,
+    subtotal
+);
+
 fila.append(imagen, informacion);
 contenido.appendChild(fila);
+
 
     });
 
@@ -209,26 +260,17 @@ contenido.appendChild(fila);
     totalElemento.textContent = tarifa
         ? `Total: S/ ${totalPedido.toFixed(2)}`
         : `Total: S/ 0.00`;
+
 document.querySelectorAll(".tarjeta-mayorista").forEach(tarjeta => {
     const id = tarjeta.dataset.productoId;
     const cantidad = cantidadesMayoristas[id] || 0;
-
-    let nivelProducto = 0;
-
-    if (cantidad >= 12) {
-        nivelProducto = 12;
-    } else if (cantidad >= 6) {
-        nivelProducto = 6;
-    } else if (cantidad >= 3) {
-        nivelProducto = 3;
-    }
 
     tarjeta.querySelectorAll(".tarifa-mayorista").forEach(boton => {
         const nivel = Number(boton.dataset.tarifa);
 
         boton.classList.toggle(
             "seleccionada",
-            nivel === nivelProducto
+            cantidad > 0 && tarifa > 0 && nivel === tarifa
         );
     });
 });
@@ -446,6 +488,47 @@ document.getElementById("abrirCarritoSuperior").addEventListener("click", () => 
 });
 document.getElementById("cerrarCarrito").addEventListener("click", () => {
     document.getElementById("panelCarrito").hidden = true;
+});
+
+document.getElementById("confirmarCarrito").addEventListener("click", () => {
+    const totalUnidades = obtenerTotalUnidades();
+    const tarifa = obtenerTarifa(totalUnidades);
+
+    if (totalUnidades < 3) {
+        alert("Tu pedido debe tener al menos 3 unidades.");
+        return;
+    }
+
+    let totalPedido = 0;
+
+    let mensaje = "¡Hola! Quiero realizar un pedido mayorista de Abanto Fragancias.\n\n";
+    mensaje += "DETALLE DE MI PEDIDO:\n\n";
+
+    productosMayoristas.forEach(item => {
+        const cantidad = cantidadesMayoristas[item.producto_id] || 0;
+
+        if (cantidad <= 0) return;
+
+        const precio = Number(item["precio_" + tarifa]);
+        const subtotal = precio * cantidad;
+
+        totalPedido += subtotal;
+
+        mensaje += `Perfume: ${item.producto.nombre}\n`;
+        mensaje += `Cantidad: ${cantidad}\n`;
+        mensaje += `Precio por unidad: S/ ${precio.toFixed(2)}\n`;
+        mensaje += `Subtotal: S/ ${subtotal.toFixed(2)}\n\n`;
+    });
+
+    mensaje += `TOTAL DE UNIDADES: ${totalUnidades}\n`;
+    mensaje += `TARIFA APLICADA: Desde ${tarifa} unidades\n`;
+    mensaje += `TOTAL DEL PEDIDO: S/ ${totalPedido.toFixed(2)}\n\n`;
+    mensaje += "Quedo atento(a) a la confirmación. ¡Gracias!";
+
+    const numeroWhatsApp = "51973740935";
+    const enlace = "https://wa.me/" + numeroWhatsApp + "?text=" + encodeURIComponent(mensaje);
+
+    window.open(enlace, "_blank");
 });
 
 document.addEventListener("DOMContentLoaded", cargarCatalogoMayorista);

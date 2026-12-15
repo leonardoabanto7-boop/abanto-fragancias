@@ -2103,7 +2103,7 @@ body {
 @media (max-width: 600px) {
     .cabecera {
         display: grid;
-        grid-template-columns: 42px minmax(0, 1fr) 42px;
+        grid-template-columns: 40px minmax(0, 1fr) auto;
         align-items: center;
         gap: 8px;
         padding: 12px;
@@ -2154,12 +2154,30 @@ body {
         text-align: center;
     }
 
-    .cabecera .boton-buscar,
     .cabecera .buscador-web {
-        grid-column: 3;
-        grid-row: 1;
-        justify-self: end;
-    }
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
+
+.cabecera .boton-carrito-superior {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    font-size: 16px;
+    padding: 0;
+}
+
+.cabecera .boton-buscar {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+}
 
     .cabecera .menu {
         display: none;
@@ -2865,4 +2883,71 @@ top: -2px;
     margin: 0;
     font-size: 13px;
     color: #777;
+}
+
+/* PRECIO Y ELIMINAR PRODUCTOS DEL CARRITO */
+
+.subtotal-carrito {
+    font-weight: 600;
+    color: #222 !important;
+}
+
+.eliminar-carrito {
+    border: none;
+    background: transparent;
+    color: #9b3939;
+    font-size: 12px;
+    padding: 4px 0;
+    cursor: pointer;
+    text-align: left;
+}
+
+.eliminar-carrito:hover {
+    text-decoration: underline;
+}
+
+/* PAPELERA DEL CARRITO */
+
+.fila-carrito {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.informacion-carrito {
+    flex: 1;
+    min-width: 0;
+}
+
+.encabezado-fila-carrito {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+}
+
+.eliminar-carrito {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: #777;
+    cursor: pointer;
+}
+
+.eliminar-carrito svg {
+    width: 19px;
+    height: 19px;
+}
+
+.eliminar-carrito:hover {
+    color: #a33b3b;
+    background: #f8f2f2;
+    border-radius: 50%;
 }
